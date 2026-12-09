@@ -182,6 +182,16 @@ services:
     # falls through to the next renderer when a binary rejects them, a stale
     # cached `:latest` here exits and restart-loops, taking the tier down. Run
     # `docker compose pull lightpanda` when upgrading.
+    #
+    # `--advertise-host lightpanda` is required from 1.0.7 on. That release
+    # started rejecting requests whose Host header is not an IP literal,
+    # localhost, or the advertised name — and crw reaches this service over the
+    # compose bridge as `lightpanda:9222`, so without it every CDP discovery
+    # and WebSocket upgrade answers `Host not allowed` and the light tier dies
+    # while Camofox silently absorbs all the JS traffic. The advertised name
+    # also becomes the host in /json/version's webSocketDebuggerUrl, which is
+    # what crw dials. The embedded launcher in crw-renderer needs no such flag:
+    # it publishes a random host port and dials an IP literal.
     command:
       - "/bin/lightpanda"
       - "serve"
@@ -189,6 +199,8 @@ services:
       - "0.0.0.0"
       - "--port"
       - "9222"
+      - "--advertise-host"
+      - "lightpanda"
       - "--log-level"
       - "info"
       - "--block-private-networks"

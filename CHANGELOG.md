@@ -7,6 +7,24 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Renderer:** LightPanda is pinned to 1.0.7 (was 1.0.3) in both the compose
+  service and the tag embedded in the Docker fallback launcher.
+
+### Fixed
+
+- **Renderer:** the LightPanda tier works again on 1.0.7. That release began
+  rejecting any request whose `Host` header was not an IP literal, localhost, or
+  the advertised name. crw reaches the compose service over the bridge as
+  `lightpanda:9222`, so CDP discovery and every WebSocket upgrade answered
+  `Host not allowed`: the light tier failed on each request and Camofox
+  silently absorbed all the JS traffic, which is exactly what the lightweight
+  tier exists to avoid. The service now passes `--advertise-host lightpanda`,
+  which also makes that name the host in `/json/version`'s
+  `webSocketDebuggerUrl` — the URL crw dials. The embedded Docker launcher needs
+  no such flag: it publishes a random host port and dials an IP literal.
+
 ## [1.8.2] - 2026-10-18
 
 A latency fix: a Cloudflare-challenged page reaches the Byparr solver about
