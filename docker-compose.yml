@@ -163,7 +163,7 @@ services:
   # and without auto-restart the breaker stays open forever and every JS
   # request falls through to Camofox — defeating the lightweight tier.
   lightpanda:
-    image: lightpanda/browser:1.0.3
+    image: lightpanda/browser:1.0.7
     # LightPanda sends usage telemetry to a third-party endpoint by default.
     # Disable it so the default stack makes no unexpected outbound connections —
     # important for air-gapped / compliance deployments. Air-gapped operators who
